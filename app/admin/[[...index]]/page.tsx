@@ -1,14 +1,19 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import config from '@/sanity.config'
-import { NextStudio } from 'next-sanity/studio'
+
+// Отключаем SSR для Sanity Studio, чтобы Next.js не пытался рендерить 6000+ модулей на сервере.
+// Это радикально ускоряет компиляцию в dev-режиме и убирает зависания.
+const NextStudioDynamic = dynamic(
+  () => import('next-sanity/studio').then((mod) => mod.NextStudio),
+  { ssr: false }
+)
 
 const AdminPage = () => {
 	return (
-		<NextStudio config={config} /> 
+		<NextStudioDynamic config={config} /> 
 	)
 }
-
-
 
 export default AdminPage

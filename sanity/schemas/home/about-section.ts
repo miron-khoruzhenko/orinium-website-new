@@ -1,5 +1,4 @@
 import structureGroups from "@/sanity/config/sanity.structure-groups";
-import { imageRatioValidation } from "@/sanity/utils/image-validator";
 
 const aboutSectionSchema = {
 	name: 'aboutSection',
@@ -26,22 +25,6 @@ const aboutSectionSchema = {
 			title: 'Content',
 			type: 'array',
 			of: [{ type: 'block' }],
-		},
-		{
-			name: 'image',
-			title: 'Image',
-			type: 'image',
-			options: {
-				hotspot: true,
-			},
-			fields: [
-				{
-					name: 'alt',
-					title: 'Alternative Text',
-					type: 'string',
-				},
-			],
-			validation: imageRatioValidation({ width: 580, height: 330 })
 		},
 		{
 			name: 'subsection_title',

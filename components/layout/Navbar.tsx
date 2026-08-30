@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useTranslations } from "next-intl"
+import { usePathname } from "next/navigation"
 import Logo from "../ui/Logo"
 import LanguageDropdown from "./LanguageDropdown"
 import { navLinks } from "@/config/navigation"
@@ -10,9 +11,14 @@ import Link from "next/link"
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const t = useTranslations("common")
+  const pathname = usePathname()
+
+  // Определяем текущую локаль из URL для построения route-ссылок
+  const currentLocale = pathname.split("/")[1] || "tr"
 
   const navigation = navLinks.map((link) => ({
-    href: link.href,
+    // Для route-ссылок (isRoute: true) добавляем префикс локали
+    href: 'isRoute' in link && link.isRoute ? `/${currentLocale}${link.href}` : link.href,
     label: t(link.key),
   }))
 

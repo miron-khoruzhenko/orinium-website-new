@@ -32,9 +32,9 @@ const projectSectionSchema = {
       // 👇 КЛЮЧЕВАЯ ЧАСТЬ 👇
       of: [
         {
-          type: 'reference', // Указываем, что это ссылка
-          to: [{ type: 'project' }] // Ссылка на документы типа 'project'
-        }
+          type: 'reference',
+          to: [{ type: 'projectShared' }],
+        },
       ]
     }
   ],

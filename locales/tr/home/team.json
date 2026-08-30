@@ -15,5 +15,6 @@
     { "id": "ahmet-yavuz-hicdurmaz", "name": "Ahmet Yavuz Hiçdurmaz", "role": "Elektronik Lideri" },
     { "id": "emirhan-unlu", "name": "Emirhan Ünlü", "role": "Yazılım Lideri" },
     { "id": "seda-nur-barkuz", "name": "Seda Nur Barkuz", "role": "Organizasyon Lideri" }
-  ]
+  ],
+  "viewAll": "Tüm Ekibi Gör"
 }

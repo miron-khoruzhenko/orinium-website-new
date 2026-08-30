@@ -15,5 +15,6 @@
     { "id": "ahmet-yavuz-hicdurmaz", "name": "Ahmet Yavuz Hiçdurmaz", "role": "Electronics Lead" },
     { "id": "emirhan-unlu", "name": "Emirhan Ünlü", "role": "Software Lead" },
     { "id": "seda-nur-barkuz", "name": "Seda Nur Barkuz", "role": "Organization Lead" }
-  ]
+  ],
+  "viewAll": "View Full Team"
 }

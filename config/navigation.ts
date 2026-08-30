@@ -16,6 +16,6 @@ export const navLinks = [
   { href: `#${ANCHORS.rd}`, key: "nav.rd" },
   { href: `#${ANCHORS.projects}`, key: "nav.projects" },
   { href: `#${ANCHORS.partners}`, key: "nav.partners" },
-  { href: `#${ANCHORS.team}`, key: "nav.team" },
+  { href: `/team`, key: "nav.team", isRoute: true },
   { href: `#${ANCHORS.contact}`, key: "nav.contact" },
 ] as const

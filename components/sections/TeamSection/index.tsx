@@ -1,4 +1,5 @@
 import {getTranslations} from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import TeamSectionView from "./View";
 import { TeamData } from "@/types/sanity";
 
@@ -8,9 +9,7 @@ export default async function TeamSection(props: {
   data: TeamData | null
 }) {
   const t = await getTranslations("home");
-
-  // const founders = (t.raw("team.founders") as Person[]) ?? [];
-  // const leads = (t.raw("team.leads") as Person[]) ?? [];
+  const locale = await getLocale();
 
   const founders = props.data?.founders
   const leads = props.data?.leads
@@ -23,6 +22,8 @@ export default async function TeamSection(props: {
       leadsTitle={t("team.sections.leads")}
       founders={founders || []}
       leads={leads || []}
+      viewAllText={t("team.viewAll")}
+      teamPageHref={`/${locale}/team`}
     />
   );
 }

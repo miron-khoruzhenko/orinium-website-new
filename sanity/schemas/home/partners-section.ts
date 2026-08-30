@@ -1,3 +1,5 @@
+// Секция партнёров — интернационализированная.
+// Содержит только переводимые заголовки и ссылки на partner документы (не-i18n).
 import structureGroups from "@/sanity/config/sanity.structure-groups";
 
 const partnersSectionSchema = {
@@ -29,34 +31,8 @@ const partnersSectionSchema = {
 			type: 'array',
 			of: [
 				{
-					type: 'object',
-					fields: [
-						{
-							name: 'name',
-							title: 'Name',
-							type: 'string',
-						},
-						// {
-						// 	name: 'logo',
-						// 	title: 'Logo',
-						// 	type: 'image',
-						// 	options: {
-						// 		hotspot: true,
-						// 	},
-						// 	fields: [
-						// 		{
-						// 			name: 'alt',
-						// 			title: 'Alternative Text',
-						// 			type: 'string',
-						// 		},
-						// 	],
-						// },
-						{
-							name: 'website',
-							title: 'Website URL',
-							type: 'url',
-						},
-					],
+					type: 'reference',
+					to: [{ type: 'partner' }],
 				},
 			],
 		}

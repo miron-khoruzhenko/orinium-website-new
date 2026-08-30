@@ -1,4 +1,7 @@
 // types/sanity.d.ts
+
+// === Homepage Section Types ===
+
 export type HeroData = {
   slogan: string;
   title: string;
@@ -44,6 +47,8 @@ export type RndData = {
 export type Partner = {
   name: string;
   website: string;
+  logoUrl?: string;
+  logoAlt?: string;
 };
 export type PartnersData = {
   title: string;
@@ -71,4 +76,41 @@ export type HomePageData = {
   projectSection: ProjectSectionData;
   partners: PartnersData;
   team: TeamData;        
+};
+
+// === Team Page Types ===
+
+export type TeamMemberSocials = {
+  github?: string;
+  linkedin?: string;
+  x?: string;
+  instagram?: string;
+};
+
+export type TeamMemberProfile = {
+  _id: string;
+  name: string;
+  profilePictureUrl?: string;
+  profilePictureAlt?: string;
+  socials?: TeamMemberSocials;
+};
+
+export type MemberWithRole = {
+  role: string;
+  member: TeamMemberProfile;
+};
+
+export interface Department {
+  name: string;
+  leader?: MemberWithRole;
+  members?: MemberWithRole[];
+};
+
+export type TeamPageData = {
+  title: string;
+  subtitle: string;
+  foundersTitle: string;
+  founders: MemberWithRole[];
+  departmentsTitle: string;
+  departments: Department[];
 };

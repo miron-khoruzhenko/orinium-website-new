@@ -6,13 +6,27 @@ import schemas from '../schemas' // ✅ Импортируем ВСЕ схемы
 type SchemaTypeWithGroup = {
   name: string;
   title?: string;
-  structureGroup?: 'singleton' | 'list';
+  structureGroup?: 'singleton' | 'list' | 'shared' | 'page';
 }
 
 export const structure = (S: StructureBuilder) => {
   // 1. Фильтруем схемы по их группам
   const singletonItems = (schemas as SchemaTypeWithGroup[])
     .filter(schema => schema.structureGroup === 'singleton')
+    .map(schema => 
+      S.listItem()
+        .title(schema.title || schema.name)
+        .id(schema.name)
+        .child(
+          S.document()
+            .schemaType(schema.name)
+            .documentId(schema.name)
+            .title(schema.title || schema.name)
+        )
+    );
+
+  const pageItems = (schemas as SchemaTypeWithGroup[])
+    .filter(schema => schema.structureGroup === 'page')
     .map(schema => 
       S.listItem()
         .title(schema.title || schema.name)
@@ -51,6 +65,25 @@ export const structure = (S: StructureBuilder) => {
         )
     );
 
+  // Документы, не зависящие от языка (teamMember, partner)
+  const sharedItems = (schemas as SchemaTypeWithGroup[])
+    .filter(schema => schema.structureGroup === 'shared')
+    .map(schema =>
+      S.listItem()
+        .title(schema.title || schema.name)
+        .id(schema.name)
+        .child(
+          // @ts-ignore
+          schema.options?.singleton
+            ? S.document()
+                .schemaType(schema.name)
+                .documentId(schema.name)
+                .title(schema.title || schema.name)
+            : S.documentTypeList(schema.name)
+                .title(schema.title || schema.name)
+        )
+    );
+
   // 2. Собираем финальную структуру
   return S.list()
     .title('Content')
@@ -63,7 +96,17 @@ export const structure = (S: StructureBuilder) => {
             .title('Sections of the Homepage')
             .items(singletonItems)
         ),
+      ...pageItems,
       S.divider(),
       ...listItems,
+      S.divider(),
+      S.listItem()
+        .title('Shared Data')
+        .id('shared-data')
+        .child(
+          S.list()
+            .title('Language-independent Data')
+            .items(sharedItems)
+        ),
     ]);
 }

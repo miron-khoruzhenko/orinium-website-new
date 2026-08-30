@@ -6,8 +6,8 @@ export const HOME_PAGE_QUERY = groq`
     "hero": *[_type == "heroSection" && language == $lang][0],
     "about": *[_type == "aboutSection" && language == $lang][0] {
       ...,
-      "imageUrl": image.asset->url,
-      "imageAlt": image.alt
+      "imageUrl": *[_type == "aboutSectionShared"][0].image.asset->url,
+      "imageAlt": *[_type == "aboutSectionShared"][0].image.alt
     },
     "rnd": *[_type == "rndSection" && language == $lang][0],
     "projectSection": *[_type == "projectSection" && language == $lang][0] {
@@ -19,18 +19,20 @@ export const HOME_PAGE_QUERY = groq`
         "name": project_name,
         "imageUrl": image.asset->url,
         "imageAlt": image.alt,
-        "title": project_title,
-        "subtitle": project_subtitle,
-        "content": content
+        "title": *[_type == "projectLocalized" && project_ref._ref == ^._id && language == $lang][0].project_title,
+        "subtitle": *[_type == "projectLocalized" && project_ref._ref == ^._id && language == $lang][0].project_subtitle,
+        "content": *[_type == "projectLocalized" && project_ref._ref == ^._id && language == $lang][0].content
       }
     },
 
     "partners": *[_type == "partnersSection" && language == $lang][0] {
       title,
       subtitle,
-      partners[]{ // Проходим по каждому партнеру
+      partners[]->{ // Дереференс на partner документы (не-i18n)
         name,
-        website
+        website,
+        "logoUrl": logo.asset->url,
+        "logoAlt": logo.alt
       }
     },
     
@@ -54,37 +56,65 @@ export const HOME_PAGE_QUERY = groq`
 `;
 
 export const POSTS_QUERY = groq`
-  *[_type == "post" && language == $lang] | order(publishedAt desc) {
+  *[_type == "postLocalized" && language == $lang] | order(post_ref->publishedAt desc) {
     _id,
     title,
-    "slug": slug.current,
-    "mainImageUrl": mainImage.asset->url,
-    "mainImageAlt": mainImage.alt,
     excerpt,
-    publishedAt
+    "slug": post_ref->slug.current,
+    "mainImageUrl": post_ref->mainImage.asset->url,
+    "mainImageAlt": post_ref->mainImage.alt,
+    "publishedAt": post_ref->publishedAt
   }
 `;
 
 // ✅ Запрос для получения ОДНОГО поста по его slug
 export const POST_BY_SLUG_QUERY = groq`
-  *[_type == "post" && language == $lang && slug.current == $slug][0] {
+  *[_type == "postLocalized" && language == $lang && post_ref->slug.current == $slug][0] {
     _id,
     title,
-    "slug": slug.current,
-    "mainImageUrl": mainImage.asset->url,
-    "mainImageAlt": mainImage.alt,
-    publishedAt,
-    author->{
-      name,
-      "pictureUrl": picture.asset->url
-    },
     body[]{
-      ..., // Получаем все поля для всех блоков (например, _key, _type, style)
-      _type == "image" => { // Если тип блока - "image", то дополнительно...
-        "imageUrl": asset->url, // ...получаем URL картинки
+      ..., // Получаем все поля для всех блоков
+      _type == "image" => {
+        "imageUrl": asset->url,
         "alt": alt,
         "caption": caption
       }
+    },
+    "slug": post_ref->slug.current,
+    "mainImageUrl": post_ref->mainImage.asset->url,
+    "mainImageAlt": post_ref->mainImage.alt,
+    "publishedAt": post_ref->publishedAt,
+    "author": post_ref->author->{
+      name,
+      "pictureUrl": picture.asset->url
+    }
+  }
+`;
+
+// ✅ Запрос для страницы команды /team
+// teamMember документы дереференсятся через member->
+const MEMBER_PROJECTION = `{
+  role,
+  member->{
+    _id,
+    name,
+    "profilePictureUrl": profilePicture.asset->url,
+    "profilePictureAlt": profilePicture.alt,
+    socials
+  }
+}`;
+
+export const TEAM_PAGE_QUERY = groq`
+  *[_type == "teamPage" && language == $lang][0] {
+    title,
+    subtitle,
+    foundersTitle,
+    founders[] ${MEMBER_PROJECTION},
+    departmentsTitle,
+    departments[] {
+      name,
+      leader ${MEMBER_PROJECTION},
+      members[] ${MEMBER_PROJECTION}
     }
   }
 `;
